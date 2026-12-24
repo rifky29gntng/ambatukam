@@ -3,7 +3,7 @@ const path = require('path')
 const apiRoutes = require('./app/api/route')
 
 const app = express()
-const PORT = process.env.PORT || process.env.SERVER_PORT || 3300
+const PORT = process.env.PORT || process.env.SERVER_PORT || 3786
 
 app.use(require('cors')())
 app.use(express.json())
