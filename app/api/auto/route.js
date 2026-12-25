@@ -12,9 +12,16 @@ const MAILTM_BASE = 'https://api.mail.tm'
 // Create a temporary mail.tm account
 async function createMailAccount() {
   const domainRes = await fetch(`${MAILTM_BASE}/domains`)
+  
+  // Pemeriksaan kunci: jika bukan 2xx, jangan langsung json()
+  if (!domainRes.ok) {
+    const text = await domainRes.text().catch(() => '')
+    throw new Error(`mail.tm /domains gagal: HTTP ${domainRes.status}, body: ${text.slice(0, 200)}`)
+  }
+  
   const domainData = await domainRes.json()
-  const domains = domainData['hydra:member'] || domainData.data || []
-  if (!domains.length) throw new Error('mail.tm: no domains available')
+  const domains = domainData['hydra:member'] || []
+  if (!domains.length) throw new Error('mail.tm: tidak ada domain tersedia')
 
   const domain = domains[0].domain
   const username = 'neo' + crypto.randomBytes(5).toString('hex')
