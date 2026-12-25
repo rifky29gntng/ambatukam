@@ -1,159 +1,162 @@
-const express = require('express')
-const auth = require('../../../lib/auth')
-const { friendlyFirebaseError } = require('../../../lib/errors')
-const { incrementStats, getStats } = require('../../../lib/stats')
-const fetch = require('node-fetch')
-const crypto = require('crypto')
+'use strict';
 
-const router = express.Router()
+const express = require('express');
+const auth = require('../../../lib/auth');
+const { friendlyFirebaseError } = require('../../../lib/errors');
+const { incrementStats, getStats } = require('../../../lib/stats');
+const fetch = require('node-fetch');
 
-// Ganti ke mail.gw, API kompatibel dengan mail.tm
-const MAIL_BASE = 'https://api.mail.gw'
+const router = express.Router();
 
-// Helper: parse JSON dengan aman, berikan pesan error yang jelas
+const TMAIL = 'https://emailqu.com';
+
+// ============ HELPERS ============
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function safeJson(res, label) {
-  const text = await res.text()
-  if (!text) {
-    throw new Error(`${label}: HTTP ${res.status}, body kosong`)
-  }
+  const text = await res.text();
+  if (!text) throw new Error(`${label}: HTTP ${res.status}, body kosong`);
   try {
-    return JSON.parse(text)
+    return JSON.parse(text);
   } catch {
-    throw new Error(`${label}: HTTP ${res.status}, bukan JSON: ${text.slice(0, 200)}`)
+    throw new Error(`${label}: HTTP ${res.status}, bukan JSON: ${text.slice(0, 200)}`);
   }
 }
 
-// Buat akun email sementara mail.gw
+// Ekstrak magic link / oobCode dari teks apapun (body email, JSON response, dll)
+function findMagicLink(text) {
+  const s = String(text || '');
+  if (!s) return null;
+
+  // Decode quoted-printable & HTML entity dulu
+  let d = s.replace(/=\r?\n/g, '').replace(/=3D/gi, '=').replace(/&amp;/g, '&');
+
+  // Prioritas 1: full Firebase action URL
+  const url = d.match(/https?:\/\/[^\s"'<>\\]*(?:firebaseapp|alight|auth\/action|verify)[^\s"'<>\\]*/i);
+  if (url) return url[0].replace(/[.,;)\]]+$/, '');
+
+  // Prioritas 2: oobCode mentah
+  const code = d.match(/oobCode(?:%3D|=)([A-Za-z0-9_-]{10,})/i);
+  if (code) return code[1];
+
+  return null;
+}
+
+// ============ EMAILQU: BUAT EMAIL SEMENTARA ============
 async function createMailAccount() {
-  const domainRes = await fetch(`${MAIL_BASE}/domains`)
-  if (!domainRes.ok) {
-    const text = await domainRes.text().catch(() => '')
-    throw new Error(`mail.gw /domains gagal: HTTP ${domainRes.status}, ${text.slice(0, 200)}`)
+  // 1. Ambil domain random
+  const dr = await fetch(`${TMAIL}/api/domains/random`, {
+    headers: { Accept: 'application/json' }
+  });
+  if (!dr.ok) {
+    const t = await dr.text().catch(() => '');
+    throw new Error(`emailqu /api/domains/random gagal: HTTP ${dr.status}, ${t.slice(0, 200)}`);
   }
-  const domainData = await safeJson(domainRes, 'mail.gw /domains')
-  const domains = domainData['hydra:member'] || []
-  if (!domains.length) throw new Error('mail.gw: tidak ada domain tersedia')
+  const dj = await safeJson(dr, 'emailqu /api/domains/random');
+  const domains = ((dj && dj.domains) || []).filter((x) => x && x.domain && !x.is_hidden);
+  if (!domains.length) throw new Error('emailqu: tidak ada domain tersedia');
+  const domain = domains[Math.floor(Math.random() * domains.length)].domain;
 
-  const domain = domains[0].domain
-  const username = 'neo' + crypto.randomBytes(5).toString('hex')
-  const address = `${username}@${domain}`
-  const password = crypto.randomBytes(12).toString('base64url') + 'X1!'
-
-  const createRes = await fetch(`${MAIL_BASE}/accounts`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ address, password })
-  })
-  if (!createRes.ok) {
-    const text = await createRes.text().catch(() => '')
-    throw new Error(`mail.gw create gagal: HTTP ${createRes.status}, ${text.slice(0, 200)}`)
+  // 2. Ambil username random
+  const ur = await fetch(`${TMAIL}/api/random-username`, {
+    headers: { Accept: 'application/json' }
+  });
+  if (!ur.ok) {
+    const t = await ur.text().catch(() => '');
+    throw new Error(`emailqu /api/random-username gagal: HTTP ${ur.status}, ${t.slice(0, 200)}`);
   }
+  const ud = await safeJson(ur, 'emailqu /api/random-username');
+  if (!ud || !ud.username) throw new Error('emailqu: tidak dapat username');
 
-  // Dapatkan token
-  const tokenRes = await fetch(`${MAIL_BASE}/token`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ address, password })
-  })
-  if (!tokenRes.ok) {
-    const text = await tokenRes.text().catch(() => '')
-    throw new Error(`mail.gw token gagal: HTTP ${tokenRes.status}, ${text.slice(0, 200)}`)
-  }
-  const tokenData = await safeJson(tokenRes, 'mail.gw /token')
-  if (!tokenData.token) throw new Error('mail.gw: gagal mendapatkan token')
-
-  return { address, token: tokenData.token }
+  const address = `${String(ud.username).toLowerCase()}@${domain}`;
+  return { address };
 }
 
-// Polling inbox mail.gw
-async function pollMailInbox(token, timeoutMs = 90000, intervalMs = 4000) {
-  const start = Date.now()
+// ============ EMAILQU: POLLING INBOX ============
+async function pollMailInbox(email, timeoutMs = 90000, intervalMs = 5000) {
+  const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
-      const r = await fetch(`${MAIL_BASE}/messages`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
+      const r = await fetch(
+        `${TMAIL}/api/public/emails/${encodeURIComponent(email)}`,
+        { headers: { Accept: 'application/json' } }
+      );
       if (r.ok) {
-        const d = await r.json()
-        const msgs = d['hydra:member'] || []
-        if (msgs.length > 0) {
-          return { ok: true, messageId: msgs[0].id }
+        const data = await r.json();
+        const list = (data && data.emails) || [];
+        for (const m of list) {
+          const blob = [m.body_text, m.body_html, m.subject, m.from]
+            .filter(Boolean)
+            .join('\n');
+          const link = findMagicLink(blob);
+          if (link) return { ok: true, link };
         }
       }
     } catch {}
-    await new Promise(res => setTimeout(res, intervalMs))
+    await sleep(intervalMs);
   }
-  return { ok: false, why: 'inbox timeout — email tidak ditemukan dalam 90 detik' }
+  return {
+    ok: false,
+    why: `inbox timeout — email tidak ditemukan dalam ${Math.round(timeoutMs / 1000)} detik`
+  };
 }
 
-// Ambil konten mentah email, ekstrak oobCode
-async function extractAuthUrl(token, messageId) {
-  const r = await fetch(`${MAIL_BASE}/messages/${messageId}/download`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  })
-  if (!r.ok) {
-    throw new Error(`mail.gw download gagal: HTTP ${r.status}`)
-  }
-  const raw = await r.text()
-
-  let joined = raw.replace(/=\r?\n/g, '')
-  joined = joined.replace(/=3D/g, '=')
-
-  const codeMatch = joined.match(/oobCode(?:%3D|=)([a-zA-Z0-9_-]+)/i)
-  if (codeMatch) return codeMatch[1]
-
-  throw new Error('link verifikasi tidak ditemukan di email')
-}
-
-// POST /api/auto — Otomasi penuh sekali klik
+// ============ ROUTE: POST /api/auto ============
 router.post('/', async (req, res) => {
-  const log = []
-  const push = (step, msg) => log.push({ step, message: msg, at: new Date().toISOString() })
+  const log = [];
+  const push = (step, msg) => log.push({ step, message: msg, at: new Date().toISOString() });
 
   try {
-    push('init', 'membuat email sementara...')
-    const { address: email, token: mailToken } = await createMailAccount()
-    push('email', `email dibuat: ${email}`)
+    push('init', 'membuat email sementara...');
+    const { address: email } = await createMailAccount();
+    push('email', `email dibuat: ${email}`);
 
-    push('link', 'mengirim magic link...')
-    const lr = await auth.link(email)
+    push('link', 'mengirim magic link...');
+    const lr = await auth.link(email);
     if (!lr.ok) {
-      push('error', `link gagal: ${friendlyFirebaseError(lr.why)}`)
-      return res.json({ success: false, message: friendlyFirebaseError(lr.why), log })
+      push('error', `link gagal: ${friendlyFirebaseError(lr.why)}`);
+      return res.json({ success: false, message: friendlyFirebaseError(lr.why), log });
     }
-    push('link', 'link terkirim, menunggu inbox...')
+    push('link', 'link terkirim, menunggu inbox...');
 
-    push('poll', 'menunggu email masuk (~30-60 detik)...')
-    const inbox = await pollMailInbox(mailToken, 50000, 3000)
-    if (!inbox.ok) {
-      push('error', inbox.why)
-      return res.json({ success: false, message: inbox.why, log })
+    // Coba ekstrak link dari response dulu (kalau auth.link return link langsung)
+    let authLink = findMagicLink(JSON.stringify(lr || {}));
+
+    if (!authLink) {
+      push('poll', 'menunggu email masuk (~30-60 detik)...');
+      const inbox = await pollMailInbox(email, 90000, 5000);
+      if (!inbox.ok) {
+        push('error', inbox.why);
+        return res.json({ success: false, message: inbox.why, log });
+      }
+      push('poll', 'email diterima, mengekstrak link...');
+      authLink = inbox.link;
+    } else {
+      push('link', 'link ditemukan langsung di response');
     }
-    push('poll', 'email diterima, mengekstrak link...')
 
-    const authLink = await extractAuthUrl(mailToken, inbox.messageId)
-    push('extract', `link ditemukan: ${authLink.slice(0, 40)}...`)
+    push('extract', `link ditemukan: ${String(authLink).slice(0, 40)}...`);
 
-    push('verify', 'memverifikasi link...')
-    const v = await auth.auth(email, authLink)
+    push('verify', 'memverifikasi link...');
+    const v = await auth.auth(email, authLink);
     if (!v.ok) {
-      push('error', `verifikasi gagal: ${friendlyFirebaseError(v.why)}`)
-      return res.json({ success: false, message: friendlyFirebaseError(v.why), log })
+      push('error', `verifikasi gagal: ${friendlyFirebaseError(v.why)}`);
+      return res.json({ success: false, message: friendlyFirebaseError(v.why), log });
     }
-    push('verify', 'verifikasi berhasil')
+    push('verify', 'verifikasi berhasil');
 
-    push('premium', 'mengaktifkan premium...')
-    const premium = await auth.pro(v.id)
-    const stats = premium.ok ? incrementStats() : getStats()
+    push('premium', 'mengaktifkan premium...');
+    const premium = await auth.pro(v.id);
+    const stats = premium.ok ? incrementStats() : getStats();
 
-    const now = new Date()
-    const until = new Date(now)
-    until.setFullYear(until.getFullYear() + 1)
+    const now = new Date();
+    const until = new Date(now);
+    until.setFullYear(until.getFullYear() + 1);
 
     if (premium.ok) {
-      push('done', 'premium aktif!')
+      push('done', 'premium aktif!');
     } else {
-      push('warn', `login berhasil, premium error: ${premium.why}`)
+      push('warn', `login berhasil, premium error: ${premium.why}`);
     }
 
     return res.json({
@@ -171,18 +174,20 @@ router.post('/', async (req, res) => {
         planName: 'Alight Motion Pro / Member',
         subscriptionType: 'Yearly VIP License',
         activatedAt: now.toISOString(),
-        validUntil: until.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }),
+        validUntil: until.toLocaleDateString('id-ID', {
+          year: 'numeric', month: 'long', day: 'numeric'
+        }),
         idToken: v.id,
         refreshToken: v.ref,
         isNewUser: v.baru,
         premiumError: premium.ok ? null : premium.why
       },
       log
-    })
+    });
   } catch (e) {
-    push('error', e.message)
-    return res.status(500).json({ success: false, message: e.message, log })
+    push('error', e.message);
+    return res.status(500).json({ success: false, message: e.message, log });
   }
-})
+});
 
-module.exports = router
+module.exports = router;
