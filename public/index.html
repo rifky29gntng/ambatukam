@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rkyyzz — activate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Bowlby+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f1e8;
+  --bg-2: #ece6d8;
+  --ink: #0d0d0d;
+  --ink-soft: #2a2a2a;
+  --paper: #fffdf7;
+  --pop-yellow: #ffdd00;
+  --pop-pink: #ff3d7f;
+  --pop-cyan: #00d4ff;
+  --pop-green: #00e676;
+  --pop-orange: #ff6b00;
+  --pop-purple: #9d4edd;
+  --pop-red: #ff2222;
+  --pop-lime: #b4ff00;
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
+  --shadow-xl: 12px 12px 0 var(--ink);
+}
+* { margin: 0; padding: 0; box-sizing: border-box }
+html { scroll-behavior: smooth }
+
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle, var(--ink) 1.2px, transparent 1.2px),
+    linear-gradient(45deg, transparent 48%, var(--ink) 48%, var(--ink) 52%, transparent 52%);
+  background-size: 24px 24px, 60px 60px;
+  background-position: 0 0, 0 0;
+  color: var(--ink);
+  font-family: 'Space Mono', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 44px 16px 80px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* === NOISE OVERLAY === */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* === FLOATING STICKERS === */
+.sticker {
+  position: fixed;
+  z-index: 1;
+  font-family: 'Archivo Black', sans-serif;
+  font-weight: 900;
+  padding: 8px 14px;
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  pointer-events: none;
+  user-select: none;
+}
+.sticker-1 {
+  top: 20px; left: 20px;
+  background: var(--pop-pink);
+  color: var(--ink);
+  transform: rotate(-8deg);
+  font-size: 14px;
+}
+.sticker-2 {
+  top: 100px; right: 30px;
+  background: var(--pop-cyan);
+  color: var(--ink);
+  transform: rotate(6deg);
+}
+.sticker-3 {
+  bottom: 60px; left: 40px;
+  background: var(--pop-lime);
+  color: var(--ink);
+  transform: rotate(4deg);
+}
+.sticker-4 {
+  bottom: 120px; right: 20px;
+  background: var(--pop-yellow);
+  color: var(--ink);
+  transform: rotate(-5deg);
+}
+@media (max-width: 1100px) { .sticker { display: none } }
+
+.wrap { width: 100%; max-width: 880px; position: relative; z-index: 2 }
+
+/* === HEADER === */
+header {
+  background: var(--pop-yellow);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-xl);
+  padding: 28px 32px;
+  margin-bottom: 44px;
+  transform: rotate(-1deg);
+  position: relative;
+  overflow: visible;
+}
+header::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed var(--ink);
+  pointer-events: none;
+  opacity: 0.4;
+}
+header::after {
+  content: '★';
+  position: absolute;
+  top: -22px; right: -22px;
+  width: 52px; height: 52px;
+  background: var(--pop-pink);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  color: var(--ink);
+  transform: rotate(12deg);
+  box-shadow: var(--shadow-sm);
+  z-index: 3;
+}
+.header-tag {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--pop-yellow);
+  padding: 4px 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  transform: rotate(-2deg);
+}
+header h1 {
+  font-family: 'Bowlby One', 'Archivo Black', sans-serif;
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  margin-bottom: 14px;
+  text-transform: lowercase;
+  position: relative;
+  z-index: 1;
+}
+header h1 .slash {
+  color: var(--pop-pink);
+  display: inline-block;
+  transform: translateY(-4px) rotate(8deg);
+}
+header h1 .by {
+  display: inline-block;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 13px;
+  background: var(--ink);
+  color: var(--pop-yellow);
+  padding: 5px 12px;
+  vertical-align: middle;
+  margin-left: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  transform: rotate(2deg);
+  box-shadow: 3px 3px 0 var(--pop-pink);
+}
+header p {
+  font-family: 'Space Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header p::before {
+  content: '▶';
+  color: var(--pop-pink);
+  font-size: 12px;
+}
+
+/* === HERO === */
+.hero {
+  background: var(--pop-cyan);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-xl);
+  padding: 30px 32px;
+  margin-bottom: 44px;
+  transform: rotate(0.6deg);
+  position: relative;
+}
+.hero::before {
+  content: 'WHAT IS THIS?';
+  position: absolute;
+  top: -14px; left: 24px;
+  background: var(--ink);
+  color: var(--pop-cyan);
+  padding: 4px 12px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.hero h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.hero h2 em {
+  font-style: normal;
+  background: var(--ink);
+  color: var(--pop-cyan);
+  padding: 0 8px;
+}
+.hero p {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.75;
+}
+.hero p strong {
+  background: var(--pop-yellow);
+  padding: 0 4px;
+  border-bottom: 2px solid var(--ink);
+}
+
+/* === STATS === */
+.stats {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 44px;
+}
+.stat {
+  flex: 1;
+  background: var(--pop-pink);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-lg);
+  padding: 24px 22px;
+  text-align: center;
+  transform: rotate(-1.8deg);
+  position: relative;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.stat:nth-child(2) {
+  background: var(--pop-purple);
+  color: var(--paper);
+  transform: rotate(1.8deg);
+}
+.stat:hover {
+  transform: rotate(0) translate(-3px, -3px);
+  box-shadow: 11px 11px 0 var(--ink);
+}
+.stat::after {
+  content: '';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 12px; height: 12px;
+  background: var(--ink);
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  opacity: 0.3;
+}
+.stat h3 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin-bottom: 8px;
+}
+.stat .value {
+  font-family: 'Bowlby One', sans-serif;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 3px 3px 0 rgba(13,13,13,0.25);
+}
+
+/* === AUTO PANEL === */
+.auto-panel {
+  background: var(--pop-yellow);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-xl);
+  padding: 36px 32px;
+  margin-bottom: 44px;
+  text-align: center;
+  position: relative;
+  transform: rotate(-0.5deg);
+}
+.auto-panel::before {
+  content: '⚡ LIMITED TIME ⚡';
+  position: absolute;
+  top: -15px; left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  background: var(--pop-pink);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 4px 14px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+.auto-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -16px; left: 40px;
+  width: 70px; height: 16px;
+  background: var(--pop-pink);
+  border: 4px solid var(--ink);
+  border-top: none;
+}
+.auto-panel h2 {
+  font-family: 'Bowlby One', sans-serif;
+  font-size: 34px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.auto-panel p {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.65;
+}
+.auto-btn {
+  background: var(--pop-green);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow);
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 18px 44px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all .12s ease;
+  position: relative;
+  overflow: hidden;
+}
+.auto-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: left .5s ease;
+}
+.auto-btn:hover:not(:disabled)::before { left: 100% }
+.auto-btn:hover:not(:disabled) {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.auto-btn:active:not(:disabled) {
+  transform: translate(5px, 5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.auto-btn:disabled { opacity: .55; cursor: wait }
+
+/* === AUTO PROGRESS === */
+.auto-progress { margin-top: 26px; text-align: left; }
+.auto-progress .log {
+  background: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  max-height: 280px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  color: var(--pop-green);
+  position: relative;
+}
+.auto-progress .log::before {
+  content: '● ● ●';
+  position: absolute;
+  top: -12px; left: 12px;
+  background: var(--ink);
+  padding: 2px 10px;
+  font-size: 10px;
+  color: var(--pop-pink);
+  letter-spacing: 3px;
+}
+.auto-progress .log::-webkit-scrollbar { width: 10px }
+.auto-progress .log::-webkit-scrollbar-track { background: var(--ink) }
+.auto-progress .log::-webkit-scrollbar-thumb {
+  background: var(--pop-yellow);
+  border: 2px solid var(--ink);
+}
+.auto-progress .log .entry {
+  padding: 5px 0;
+  color: var(--pop-cyan);
+  font-weight: 700;
+  border-bottom: 1px dashed rgba(255,255,255,0.15);
+  animation: slideIn .3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px) }
+  to { opacity: 1; transform: translateX(0) }
+}
+.auto-progress .log .entry:last-child { border-bottom: none }
+.auto-progress .log .entry .step {
+  color: var(--pop-yellow);
+  font-weight: 900;
+  font-family: 'Archivo Black', sans-serif;
+  letter-spacing: 0.03em;
+}
+.auto-progress .log .entry .step.err { color: var(--pop-red) }
+.auto-progress .spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--ink);
+  border-top-color: var(--paper);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+
+/* === PANELS === */
+.panel {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-lg);
+  padding: 28px 30px;
+  margin-bottom: 26px;
+  position: relative;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 6px; left: 6px; right: 6px; bottom: 6px;
+  border: 1.5px dashed var(--ink);
+  pointer-events: none;
+  opacity: 0.25;
+}
+.panel h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+}
+.panel .hint {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #4a4a4a;
+  position: relative;
+  z-index: 1;
+}
+label {
+  display: block;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+input {
+  width: 100%;
+  background: var(--bg);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  padding: 14px 16px;
+  outline: none;
+  margin-bottom: 16px;
+  transition: all .12s ease;
+  font-size: 14px;
+  position: relative;
+  z-index: 1;
+}
+input:focus {
+  background: var(--pop-yellow);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+input::placeholder {
+  color: #999;
+  font-style: italic;
+  font-weight: 400;
+}
+
+button {
+  background: var(--pop-pink);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-family: 'Archivo Black', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  cursor: pointer;
+  margin-top: 10px;
+  margin-right: 8px;
+  letter-spacing: 0.04em;
+  transition: all .12s ease;
+  font-size: 13px;
+  position: relative;
+  z-index: 1;
+}
+button:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+button.sec {
+  background: var(--paper);
+  color: var(--ink);
+}
+button:disabled { opacity: .5; cursor: wait }
+button.tiny {
+  margin: 8px 6px 0 0;
+  padding: 7px 14px;
+  font-size: 11px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.msg {
+  padding: 12px 16px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  margin: 14px 0 0;
+  display: none;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  animation: msgPop .25s ease;
+}
+@keyframes msgPop {
+  0% { transform: scale(0.95) rotate(-1deg); opacity: 0 }
+  100% { transform: scale(1) rotate(0); opacity: 1 }
+}
+.msg.err { display: block; background: var(--pop-red); color: var(--paper) }
+.msg.ok { display: block; background: var(--pop-green); color: var(--ink) }
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 2px dashed var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  position: relative;
+  z-index: 1;
+  gap: 16px;
+}
+.kv:last-child { border-bottom: none }
+.kv b {
+  font-family: 'Archivo Black', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.kv span { text-align: right; word-break: break-all; max-width: 62% }
+
+.tok {
+  background: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
+  font-size: 11.5px;
+  word-break: break-all;
+  color: var(--pop-green);
+  max-height: 100px;
+  overflow: hidden;
+  margin-top: 8px;
+  font-weight: 700;
+  font-family: 'Space Mono', monospace;
+  position: relative;
+  z-index: 1;
+}
+.tok::before {
+  content: '$ ';
+  color: var(--pop-yellow);
+}
+
+/* === DIVIDER === */
+.divider {
+  margin: 40px 0;
+  padding: 20px 24px;
+  background: var(--pop-yellow);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow);
+  text-align: center;
+  transform: rotate(-0.6deg);
+  position: relative;
+}
+.divider::before {
+  content: '━━━ OR ━━━';
+  position: absolute;
+  top: -12px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--pop-yellow);
+  padding: 2px 14px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+.divider p {
+  font-family: 'Archivo Black', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.divider p em {
+  font-style: normal;
+  background: var(--pop-pink);
+  color: var(--ink);
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+}
+
+/* === STEPS === */
+.steps {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 26px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.steps div {
+  flex: 1;
+  padding: 12px 0;
+  border: 4px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+  transition: all .12s ease;
+  position: relative;
+}
+.steps div.on {
+  background: var(--pop-yellow);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.steps div.done {
+  background: var(--pop-green);
+}
+.steps div.done::before {
+  content: '✓ ';
+  font-weight: 900;
+}
+
+/* === FEATURES === */
+.features {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-bottom: 44px;
+}
+.feature {
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow);
+  padding: 24px 22px;
+  transition: all .15s ease;
+  position: relative;
+  overflow: hidden;
+}
+.feature::before {
+  content: attr(data-num);
+  position: absolute;
+  top: -10px; right: 10px;
+  font-family: 'Bowlby One', sans-serif;
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.15;
+  color: var(--ink);
+  pointer-events: none;
+}
+.feature:nth-child(1) { background: var(--pop-cyan); transform: rotate(-1deg) }
+.feature:nth-child(2) { background: var(--pop-pink); transform: rotate(1deg) }
+.feature:nth-child(3) { background: var(--pop-purple); color: var(--paper); transform: rotate(-0.5deg) }
+.feature:hover {
+  transform: rotate(0) translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+.feature h3 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.feature p {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+/* === FOOTER === */
+footer {
+  margin-top: 44px;
+  background: var(--ink);
+  color: var(--pop-yellow);
+  border: 4px solid var(--ink);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  text-align: center;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  position: relative;
+}
+footer::before {
+  content: '⚡';
+  position: absolute;
+  top: -14px; left: 20px;
+  background: var(--pop-pink);
+  border: 3px solid var(--ink);
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transform: rotate(-8deg);
+}
+footer::after {
+  content: '⚡';
+  position: absolute;
+  bottom: -14px; right: 20px;
+  background: var(--pop-cyan);
+  border: 3px solid var(--ink);
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transform: rotate(8deg);
+}
+footer span {
+  color: var(--pop-pink);
+}
+
+.hide { display: none }
+
+/* === RESPONSIVE === */
+@media (max-width: 680px) {
+  body { padding: 24px 10px 60px }
+  .stats { flex-direction: column; gap: 16px }
+  .stat { transform: rotate(-1deg) }
+  .stat:nth-child(2) { transform: rotate(1deg) }
+  .features { grid-template-columns: 1fr }
+  .auto-panel { padding: 26px 18px }
+  header { padding: 20px 18px }
+  header h1 { font-size: 36px }
+  header h1 .by { font-size: 10px; padding: 3px 8px; margin-left: 4px }
+  .hero { padding: 24px 18px }
+  .hero h2 { font-size: 20px }
+  .auto-panel h2 { font-size: 24px }
+  .panel { padding: 20px 18px }
+  .panel h2 { font-size: 18px }
+  .steps { font-size: 10px; gap: 6px }
+  .steps div { padding: 10px 0 }
+  .stat .value { font-size: 36px }
+  .auto-btn { padding: 14px 26px; font-size: 15px }
+  footer { font-size: 10px; padding: 16px 12px }
+  .divider p { font-size: 12px }
+}
+
+/* === ANIMATIONS === */
+@media (prefers-reduced-motion: no-preference) {
+  header { animation: floatHeader 8s ease-in-out infinite }
+  @keyframes floatHeader {
+    0%, 100% { transform: rotate(-1deg) translateY(0) }
+    50% { transform: rotate(-1deg) translateY(-4px) }
+  }
+  .hero { animation: floatHero 9s ease-in-out infinite }
+  @keyframes floatHero {
+    0%, 100% { transform: rotate(0.6deg) translateY(0) }
+    50% { transform: rotate(0.6deg) translateY(-3px) }
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- FLOATING STICKERS -->
+<div class="sticker sticker-1">★ rkyyzz ★</div>
+<div class="sticker sticker-2">⚡ PREMIUM ⚡</div>
+<div class="sticker sticker-3">✔ AUTO</div>
+<div class="sticker sticker-4">100% WORK</div>
+
+<div class="wrap">
+
+<header>
+  <div class="header-tag">◆ rkyyzz TOOL ◆</div>
+  <h1>rkyyzz <span class="slash">/</span> activate <span class="by">by rkyyzz</span></h1>
+  <p>alight motion premium — magic link activation</p>
+</header>
+
+<div class="hero">
+  <h2>What is <em>this?</em></h2>
+  <p>Automated activation service for Alight Motion premium using magic links. <strong>One-click auto mode</strong> or manual flow — your choice.</p>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <h3>Total Activations</h3>
+    <div class="value" id="st-total">-</div>
+  </div>
+  <div class="stat">
+    <h3>Today</h3>
+    <div class="value" id="st-today">-</div>
+  </div>
+</div>
+
+<!-- AUTO MODE -->
+<div class="auto-panel">
+  <h2>⚡ Auto Premium</h2>
+  <p>Generate temp email → kirim link → ambil dari inbox → verifikasi → premium aktif. Satu klik, tanpa perlu API.</p>
+  <button class="auto-btn" id="autoBtn">▶ Jalankan Otomatis</button>
+  <div class="auto-progress hide" id="autoProg">
+    <div class="log" id="autoLog"></div>
+  </div>
+</div>
+
+<!-- AUTO RESULT -->
+<div class="panel hide" id="autoResult">
+  <h2>✓ premium aktif</h2>
+  <p class="hint">detail akun di bawah, token bisa dicopy.</p>
+  <div class="kv"><b>email</b><span id="ar-em">-</span></div>
+  <div class="kv"><b>uid</b><span id="ar-uid">-</span></div>
+  <div class="kv"><b>order</b><span id="ar-ord">-</span></div>
+  <div class="kv"><b>valid until</b><span id="ar-until">-</span></div>
+  <div style="margin-top:16px">
+    <label>id token</label>
+    <div class="tok" id="ar-tok">-</div>
+    <button class="tiny sec" id="ar-copy">copy token</button>
+    <button class="tiny sec" id="ar-again">jalankan lagi</button>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <p>atau gunakan <em>mode manual</em> — masukkan email & link sendiri</p>
+</div>
+
+<!-- MANUAL MODE -->
+<div class="steps">
+  <div id="n1" class="on">01 email</div>
+  <div id="n2">02 link</div>
+  <div id="n3">03 done</div>
+</div>
+
+<div class="panel" id="p1">
+  <h2>masukkan email</h2>
+  <p class="hint">link login dikirim ke email, tanpa password.</p>
+  <label>email</label>
+  <input id="em" type="email" placeholder="nama@email.com">
+  <button id="b1">kirim link →</button>
+  <div id="m1" class="msg"></div>
+</div>
+
+<div class="panel hide" id="p2">
+  <h2>tempel link</h2>
+  <p class="hint">link terkirim ke <span id="w-em" style="font-weight:900;background:var(--pop-yellow);padding:2px 6px;border:2px solid var(--ink)">-</span>. copy link dari email, paste di sini.</p>
+  <label>link verifikasi</label>
+  <input id="lk" type="text" placeholder="https://... atau oobCode">
+  <button class="sec" id="b2">← kembali</button>
+  <button id="b3">verifikasi →</button>
+  <div id="m2" class="msg"></div>
+</div>
+
+<div class="panel hide" id="p3">
+  <h2>✓ premium aktif</h2>
+  <p class="hint">detail akun di bawah, token bisa dicopy.</p>
+  <div class="kv"><b>email</b><span id="r-em">-</span></div>
+  <div class="kv"><b>uid</b><span id="r-uid">-</span></div>
+  <div class="kv"><b>order</b><span id="r-ord">-</span></div>
+  <div style="margin-top:16px">
+    <label>id token</label>
+    <div class="tok" id="r-tok">-</div>
+    <button class="tiny sec" id="b4">copy token</button>
+    <button class="tiny sec" id="b5">aktivasi lain</button>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feature" data-num="01">
+    <h3>One-Click Auto</h3>
+    <p>Tombol otomatis: generate temp email, kirim link, ambil dari inbox, verifikasi — selesai.</p>
+  </div>
+  <div class="feature" data-num="02">
+    <h3>Manual Mode</h3>
+    <p>Masukkan email & link sendiri kalau ingin kendali penuh. Langkah demi langkah.</p>
+  </div>
+  <div class="feature" data-num="03">
+    <h3>Secure & Private</h3>
+    <p>Temp mail langsung dihapus. Tidak ada data yang disimpan permanen.</p>
+  </div>
+</div>
+
+<footer>rkyyzz <span>—</span> rkyyzz · reverse engineered · use at your own risk</footer>
+</div>
+
+<script>
+const $ = i => document.getElementById(i)
+
+// Stats
+fetch('/api/stats').then(r => r.json()).then(j => {
+  $('st-total').textContent = Number(j.total || 0).toLocaleString('id-ID')
+  $('st-today').textContent = Number(j.today || 0).toLocaleString('id-ID')
+}).catch(() => {})
+
+// === MANUAL MODE ===
+const step = n => {
+  for (let i = 1; i <= 3; i++) {
+    $('p' + i).classList.toggle('hide', i !== n)
+    $('n' + i).className = i < n ? 'done' : (i === n ? 'on' : '')
+  }
+}
+const say = (id, txt, ok) => {
+  const m = $(id)
+  m.textContent = txt
+  m.className = 'msg ' + (ok ? 'ok' : 'err')
+}
+const busy = (b, on, t) => { b.disabled = on; if (t) b.textContent = t }
+
+$('b1').onclick = async () => {
+  const em = $('em').value.trim()
+  if (!em.includes('@')) return say('m1', 'email gak valid', 0)
+  const b = $('b1'); busy(b, true, 'mengirim...')
+  try {
+    const r = await fetch('/api/send-link', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ email: em }) })
+    const j = await r.json()
+    if (j.success) { say('m1', 'link terkirim, cek email', 1); $('w-em').textContent = em; setTimeout(() => step(2), 700) }
+    else say('m1', j.message || 'gagal', 0)
+  } catch { say('m1', 'server gak nyambung', 0) }
+  busy(b, false); b.textContent = 'kirim link →'
+}
+
+$('b2').onclick = () => step(1)
+
+$('b3').onclick = async () => {
+  const raw = $('lk').value.trim()
+  if (!raw) return say('m2', 'link kosong', 0)
+  const b = $('b3'); busy(b, true, 'verifikasi...')
+  try {
+    const r = await fetch('/api/verify-link', { method: 'POST', headers: {'content-type':'application/json'}, body: JSON.stringify({ email: $('w-em').textContent, magicLink: raw }) })
+    const j = await r.json()
+    if (j.success) {
+      const d = j.data
+      $('r-em').textContent = d.email
+      $('r-uid').textContent = d.uid
+      $('r-ord').textContent = d.orderId || '-'
+      $('r-tok').textContent = d.idToken
+      window.__tok = d.idToken
+      step(3)
+    } else say('m2', j.message || 'gagal', 0)
+  } catch { say('m2', 'server gak nyambung', 0) }
+  busy(b, false); b.textContent = 'verifikasi →'
+}
+
+$('b4').onclick = () => { navigator.clipboard.writeText(window.__tok || ''); $('b4').textContent = 'copied!' }
+$('b5').onclick = () => { $('lk').value = ''; step(1) }
+
+// === AUTO MODE ===
+const addLog = (step, msg, isErr) => {
+  const log = $('autoLog')
+  const entry = document.createElement('div')
+  entry.className = 'entry'
+  const icon = isErr ? '✘' : '✔'
+  entry.innerHTML = `<span class="step${isErr ? ' err' : ''}">${icon} ${step}</span> — ${msg}`
+  log.appendChild(entry)
+  log.scrollTop = log.scrollHeight
+}
+
+$('autoBtn').onclick = async () => {
+  const btn = $('autoBtn')
+  const prog = $('autoProg')
+  const log = $('autoLog')
+  const result = $('autoResult')
+
+  btn.disabled = true
+  btn.innerHTML = '<span class="spinner"></span> berjalan...'
+  prog.classList.remove('hide')
+  result.classList.add('hide')
+  log.innerHTML = ''
+
+  addLog('init', 'memulai otomasi...')
+
+  try {
+    const r = await fetch('/api/auto', { method: 'POST', headers: {'content-type':'application/json'}, body: '{}' })
+    const j = await r.json()
+
+    if (j.log) {
+      j.log.forEach(l => addLog(l.step, l.message, l.step === 'error'))
+    }
+
+    if (j.success) {
+      const d = j.data
+      $('ar-em').textContent = d.email
+      $('ar-uid').textContent = d.uid
+      $('ar-ord').textContent = d.orderId || '-'
+      $('ar-until').textContent = d.validUntil || '-'
+      $('ar-tok').textContent = d.idToken
+      window.__autoTok = d.idToken
+      result.classList.remove('hide')
+
+      fetch('/api/stats').then(r => r.json()).then(j => {
+        $('st-total').textContent = Number(j.total || 0).toLocaleString('id-ID')
+        $('st-today').textContent = Number(j.today || 0).toLocaleString('id-ID')
+      }).catch(() => {})
+
+      btn.innerHTML = '✔ selesai!'
+      btn.style.background = 'var(--pop-green)'
+    } else {
+      addLog('error', j.message || 'gagal', true)
+      btn.innerHTML = '✘ gagal — coba lagi'
+      btn.style.background = 'var(--pop-red)'
+      btn.style.color = 'var(--paper)'
+    }
+  } catch (e) {
+    addLog('error', 'server gak nyambung', true)
+    btn.innerHTML = '✘ error'
+    btn.style.background = 'var(--pop-red)'
+    btn.style.color = 'var(--paper)'
+  }
+
+  btn.disabled = false
+  setTimeout(() => {
+    btn.innerHTML = '▶ Jalankan Otomatis'
+    btn.style.background = ''
+    btn.style.color = ''
+  }, 3000)
+}
+
+$('ar-copy').onclick = () => { navigator.clipboard.writeText(window.__autoTok || ''); $('ar-copy').textContent = 'copied!' }
+$('ar-again').onclick = () => { $('autoResult').classList.add('hide'); $('autoLog').innerHTML = ''; $('autoProg').classList.add('hide') }
+</script>
+</body>
+</html>
