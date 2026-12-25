@@ -7,61 +7,78 @@ const crypto = require('crypto')
 
 const router = express.Router()
 
-const MAILTM_BASE = 'https://api.mail.tm'
+// Ganti ke mail.gw, API kompatibel dengan mail.tm
+const MAIL_BASE = 'https://api.mail.gw'
 
-// Create a temporary mail.tm account
+// Helper: parse JSON dengan aman, berikan pesan error yang jelas
+async function safeJson(res, label) {
+  const text = await res.text()
+  if (!text) {
+    throw new Error(`${label}: HTTP ${res.status}, body kosong`)
+  }
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new Error(`${label}: HTTP ${res.status}, bukan JSON: ${text.slice(0, 200)}`)
+  }
+}
+
+// Buat akun email sementara mail.gw
 async function createMailAccount() {
-  const domainRes = await fetch(`${MAILTM_BASE}/domains`)
-  
-  // Pemeriksaan kunci: jika bukan 2xx, jangan langsung json()
+  const domainRes = await fetch(`${MAIL_BASE}/domains`)
   if (!domainRes.ok) {
     const text = await domainRes.text().catch(() => '')
-    throw new Error(`mail.tm /domains gagal: HTTP ${domainRes.status}, body: ${text.slice(0, 200)}`)
+    throw new Error(`mail.gw /domains gagal: HTTP ${domainRes.status}, ${text.slice(0, 200)}`)
   }
-  
-  const domainData = await domainRes.json()
+  const domainData = await safeJson(domainRes, 'mail.gw /domains')
   const domains = domainData['hydra:member'] || []
-  if (!domains.length) throw new Error('mail.tm: tidak ada domain tersedia')
+  if (!domains.length) throw new Error('mail.gw: tidak ada domain tersedia')
 
   const domain = domains[0].domain
   const username = 'neo' + crypto.randomBytes(5).toString('hex')
   const address = `${username}@${domain}`
   const password = crypto.randomBytes(12).toString('base64url') + 'X1!'
 
-  const createRes = await fetch(`${MAILTM_BASE}/accounts`, {
+  const createRes = await fetch(`${MAIL_BASE}/accounts`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ address, password })
   })
   if (!createRes.ok) {
-    const err = await createRes.json()
-    throw new Error(`mail.tm create failed: ${JSON.stringify(err)}`)
+    const text = await createRes.text().catch(() => '')
+    throw new Error(`mail.gw create gagal: HTTP ${createRes.status}, ${text.slice(0, 200)}`)
   }
 
-  // Get auth token
-  const tokenRes = await fetch(`${MAILTM_BASE}/token`, {
+  // Dapatkan token
+  const tokenRes = await fetch(`${MAIL_BASE}/token`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ address, password })
   })
-  const tokenData = await tokenRes.json()
-  if (!tokenData.token) throw new Error('mail.tm: failed to get token')
+  if (!tokenRes.ok) {
+    const text = await tokenRes.text().catch(() => '')
+    throw new Error(`mail.gw token gagal: HTTP ${tokenRes.status}, ${text.slice(0, 200)}`)
+  }
+  const tokenData = await safeJson(tokenRes, 'mail.gw /token')
+  if (!tokenData.token) throw new Error('mail.gw: gagal mendapatkan token')
 
   return { address, token: tokenData.token }
 }
 
-// Poll mail.tm inbox for new messages
+// Polling inbox mail.gw
 async function pollMailInbox(token, timeoutMs = 90000, intervalMs = 4000) {
   const start = Date.now()
   while (Date.now() - start < timeoutMs) {
     try {
-      const r = await fetch(`${MAILTM_BASE}/messages`, {
+      const r = await fetch(`${MAIL_BASE}/messages`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
-      const d = await r.json()
-      const msgs = d['hydra:member'] || d.data || []
-      if (msgs.length > 0) {
-        return { ok: true, messageId: msgs[0].id }
+      if (r.ok) {
+        const d = await r.json()
+        const msgs = d['hydra:member'] || []
+        if (msgs.length > 0) {
+          return { ok: true, messageId: msgs[0].id }
+        }
       }
     } catch {}
     await new Promise(res => setTimeout(res, intervalMs))
@@ -69,44 +86,35 @@ async function pollMailInbox(token, timeoutMs = 90000, intervalMs = 4000) {
   return { ok: false, why: 'inbox timeout — email tidak ditemukan dalam 90 detik' }
 }
 
-// Get raw email content and extract oobCode from the Firebase link
+// Ambil konten mentah email, ekstrak oobCode
 async function extractAuthUrl(token, messageId) {
-  const r = await fetch(`${MAILTM_BASE}/messages/${messageId}/download`, {
+  const r = await fetch(`${MAIL_BASE}/messages/${messageId}/download`, {
     headers: { 'Authorization': `Bearer ${token}` }
   })
+  if (!r.ok) {
+    throw new Error(`mail.gw download gagal: HTTP ${r.status}`)
+  }
   const raw = await r.text()
 
-  // Join MIME-continuation lines (quoted-printable: = at end of line)
   let joined = raw.replace(/=\r?\n/g, '')
-  // Decode =3D (quoted-printable for "=")
   joined = joined.replace(/=3D/g, '=')
 
-  // Extract oobCode directly from the joined text
   const codeMatch = joined.match(/oobCode(?:%3D|=)([a-zA-Z0-9_-]+)/i)
   if (codeMatch) return codeMatch[1]
 
   throw new Error('link verifikasi tidak ditemukan di email')
 }
 
-function makeUsername() {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
-  let u = 'neo'
-  for (let i = 0; i < 6; i++) u += chars[Math.floor(Math.random() * chars.length)]
-  return u
-}
-
-// POST /api/auto — One-click full automation
+// POST /api/auto — Otomasi penuh sekali klik
 router.post('/', async (req, res) => {
   const log = []
   const push = (step, msg) => log.push({ step, message: msg, at: new Date().toISOString() })
 
   try {
-    // Step 1: Create temp email via mail.tm
     push('init', 'membuat email sementara...')
     const { address: email, token: mailToken } = await createMailAccount()
     push('email', `email dibuat: ${email}`)
 
-    // Step 2: Send magic link
     push('link', 'mengirim magic link...')
     const lr = await auth.link(email)
     if (!lr.ok) {
@@ -115,7 +123,6 @@ router.post('/', async (req, res) => {
     }
     push('link', 'link terkirim, menunggu inbox...')
 
-    // Step 3: Poll inbox
     push('poll', 'menunggu email masuk (~30-60 detik)...')
     const inbox = await pollMailInbox(mailToken, 50000, 3000)
     if (!inbox.ok) {
@@ -124,11 +131,9 @@ router.post('/', async (req, res) => {
     }
     push('poll', 'email diterima, mengekstrak link...')
 
-    // Step 4: Extract auth URL or oobCode
     const authLink = await extractAuthUrl(mailToken, inbox.messageId)
     push('extract', `link ditemukan: ${authLink.slice(0, 40)}...`)
 
-    // Step 5: Verify
     push('verify', 'memverifikasi link...')
     const v = await auth.auth(email, authLink)
     if (!v.ok) {
@@ -137,7 +142,6 @@ router.post('/', async (req, res) => {
     }
     push('verify', 'verifikasi berhasil')
 
-    // Step 6: Activate premium
     push('premium', 'mengaktifkan premium...')
     const premium = await auth.pro(v.id)
     const stats = premium.ok ? incrementStats() : getStats()
